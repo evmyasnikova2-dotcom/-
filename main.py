@@ -10,7 +10,7 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-TOKEN = os.getenv("NYXGRAM_BOT_TOKEN", "").strip()
+TOKEN = os.getenv("1780245313:98NNAvvZhaJ6VC2bd3CU_f529xOkMUm63MD", "").strip()
 ADMIN_ID = int(os.getenv("ADMIN_ID", "0") or "0")
 API_BASE = os.getenv("API_BASE", "https://nyxgram.new.tg").rstrip("/")
 POLL_SECONDS = max(10, int(os.getenv("POLL_SECONDS", "30")))
