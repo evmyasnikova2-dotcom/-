@@ -10,8 +10,7 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-TOKEN = os.getenv("1780245313:98NNAvvZhaJ6VC2bd3CU_f529xOkMUm63MD", "").strip()
-ADMIN_ID = int(os.getenv("ADMIN_ID", "0") or "0")
+TOKEN = os.getenv("NYXGRAM_BOT_TOKEN", "").strip()
 API_BASE = os.getenv("API_BASE", "https://nyxgram.new.tg").rstrip("/")
 POLL_SECONDS = max(10, int(os.getenv("POLL_SECONDS", "30")))
 STATE_FILE = Path(os.getenv("STATE_FILE", "data/gifts_state.json"))
@@ -24,8 +23,6 @@ log = logging.getLogger("nyxgiftwatcher")
 
 if not TOKEN:
     raise SystemExit("Set NYXGRAM_BOT_TOKEN in .env first.")
-if ADMIN_ID <= 0:
-    raise SystemExit("Set ADMIN_ID in .env (your NyxGram numeric user ID).")
 
 API_ROOT = f"{API_BASE}/bot{TOKEN}"
 
