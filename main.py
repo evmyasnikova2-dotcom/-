@@ -107,22 +107,14 @@ async def handle_updates(api: NyxAPI, session: aiohttp.ClientSession) -> None:
                 user_id = sender.get("id")
                 text = (message.get("text") or "").strip()
 
+                if not chat_id:
+                    continue
+
                 if text.startswith("/id"):
-                    if chat_id:
-                        await api.send(chat_id, f"Твой NyxGram ID: {user_id}")
-                    continue
-
-                if user_id != ADMIN_ID or chat_id != ADMIN_ID:
-                    if chat_id:
-                        try:
-                            await api.send(chat_id, "Этот бот настроен для личного использования. Узнать свой ID: /id")
-                        except Exception:
-                            pass
-                    continue
-
-                if text.startswith("/start") or text.startswith("/help"):
+                    await api.send(chat_id, f"Твой NyxGram ID: {user_id}")
+                elif text.startswith("/start") or text.startswith("/help"):
                     await api.send(
-                        ADMIN_ID,
+                        chat_id,
                         "🎁 NyxGiftWatcher запущен.\n\n"
                         "/status — состояние мониторинга\n"
                         "/check — проверить подарки прямо сейчас\n"
@@ -131,16 +123,16 @@ async def handle_updates(api: NyxAPI, session: aiohttp.ClientSession) -> None:
                     )
                 elif text.startswith("/status"):
                     await api.send(
-                        ADMIN_ID,
+                        chat_id,
                         f"🟢 Мониторинг активен.\nИнтервал: {POLL_SECONDS} сек.\n"
                         f"API: {API_BASE}",
                     )
                 elif text.startswith("/check"):
                     try:
                         gifts = await api.gifts()
-                        await api.send(ADMIN_ID, f"🎁 Сейчас API вернул подарков: {len(gifts)}.")
+                        await api.send(chat_id, f"🎁 Сейчас API вернул подарков: {len(gifts)}.")
                     except Exception as exc:
-                        await api.send(ADMIN_ID, f"⚠️ Проверка не удалась: {exc}")
+                        await api.send(chat_id, f"⚠️ Проверка не удалась: {exc}")
         except asyncio.CancelledError:
             raise
         except Exception as exc:
@@ -173,7 +165,7 @@ async def watch_gifts(api: NyxAPI) -> None:
                         lines.append(f"…и ещё {len(new_gifts) - 30}")
                     lines.append("")
                     lines.append(f"Всего новых: {len(new_gifts)}")
-                    await api.send(ADMIN_ID, "\n".join(lines))
+                    log.info("\n".join(lines))
                     log.info("New gifts detected: %d", len(new_gifts))
 
                 # Keep state aligned in case gifts disappear and later return.
@@ -194,7 +186,6 @@ async def main() -> None:
         api = NyxAPI(session)
         me = await api.call("getMe")
         log.info("Started as @%s", me.get("username", "bot"))
-        await api.send(ADMIN_ID, "🟢 NyxGiftWatcher запущен. Начальная база подарков будет сохранена.")
         tasks = [
             asyncio.create_task(handle_updates(api, session)),
             asyncio.create_task(watch_gifts(api)),
@@ -211,3 +202,4 @@ if __name__ == "__main__":
         asyncio.run(main())
     except KeyboardInterrupt:
         log.info("Stopped.")
+                        
